@@ -269,13 +269,58 @@
         line-height: 1.6;
       }
 
+      .section-tools {
+        display: grid;
+        justify-items: end;
+        gap: 10px;
+      }
+
+      .section-note {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+
+      .filter-btn {
+        border: 1px solid var(--line-strong);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text);
+        border-radius: 999px;
+        padding: 10px 14px;
+        font: inherit;
+        cursor: pointer;
+        transition:
+          transform 180ms ease,
+          background 180ms ease,
+          border-color 180ms ease;
+      }
+
+      .filter-btn:hover,
+      .filter-btn:focus-visible {
+        transform: translateY(-1px);
+        border-color: rgba(229, 9, 20, 0.4);
+      }
+
+      .filter-btn.is-active {
+        background: linear-gradient(135deg, var(--accent), #9f0313);
+        border-color: transparent;
+        box-shadow: 0 12px 24px rgba(229, 9, 20, 0.25);
+      }
+
       .grid {
         display: grid;
         gap: 18px;
       }
 
       .movie-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
       .genre-grid {
@@ -302,6 +347,21 @@
         transform: translateY(-10px);
         border-color: rgba(229, 9, 20, 0.45);
         box-shadow: 0 28px 48px rgba(0, 0, 0, 0.38);
+      }
+
+      .card.is-selected {
+        border-color: rgba(255, 204, 102, 0.48);
+        box-shadow: 0 30px 54px rgba(255, 204, 102, 0.12), 0 22px 42px rgba(0, 0, 0, 0.34);
+      }
+
+      .card[tabindex="0"] {
+        outline: none;
+      }
+
+      .card[tabindex="0"]:focus-visible {
+        box-shadow:
+          0 0 0 3px rgba(229, 9, 20, 0.35),
+          0 28px 48px rgba(0, 0, 0, 0.38);
       }
 
       .poster {
@@ -391,6 +451,82 @@
           linear-gradient(180deg, rgba(25, 31, 44, 0.98), rgba(15, 19, 28, 0.96));
       }
 
+      .showcase-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
+        gap: 18px;
+        align-items: start;
+      }
+
+      .showcase-main {
+        display: grid;
+        gap: 14px;
+      }
+
+      .spotlight {
+        padding: 24px;
+        position: sticky;
+        top: 98px;
+        display: grid;
+        gap: 18px;
+      }
+
+      .spotlight-chip {
+        width: fit-content;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(255, 204, 102, 0.14);
+        color: var(--gold);
+        border: 1px solid rgba(255, 204, 102, 0.2);
+        font-size: 0.82rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .spotlight h3 {
+        margin: 0;
+        font-size: clamp(1.6rem, 3vw, 2.2rem);
+      }
+
+      .spotlight p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+
+      .spotlight-meta {
+        display: grid;
+        gap: 10px;
+        padding: 14px;
+        border-radius: var(--radius-md);
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--line);
+      }
+
+      .spotlight-meta div {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .spotlight-meta span:first-child {
+        color: var(--muted);
+      }
+
+      .spotlight-meta strong {
+        font-weight: 700;
+      }
+
+      .empty-state {
+        margin: 0;
+        padding: 18px 20px;
+        border-radius: var(--radius-md);
+        border: 1px dashed var(--line-strong);
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--muted);
+      }
+
       .today-art {
         min-height: 100%;
         border-radius: 18px;
@@ -467,10 +603,15 @@
       }
 
       @media (max-width: 980px) {
+        .showcase-layout,
         .movie-grid,
         .genre-grid,
         .today-grid {
           grid-template-columns: 1fr 1fr;
+        }
+
+        .spotlight {
+          position: static;
         }
 
         .hero-card {
@@ -517,6 +658,15 @@
           flex-direction: column;
         }
 
+        .section-tools {
+          justify-items: start;
+        }
+
+        .filter-bar {
+          justify-content: flex-start;
+        }
+
+        .showcase-layout,
         .movie-grid,
         .genre-grid,
         .today-grid {
@@ -574,59 +724,102 @@
             <h2>인기 영화 카드 섹션</h2>
             <p>지금 가장 많이 선택되는 작품들을 카드로 보여주고, 한눈에 분위기와 핵심 정보를 확인할 수 있게 구성했습니다.</p>
           </div>
+          <div class="section-tools">
+            <p class="section-note" id="filterSummary">현재 필터: 전체 4편</p>
+            <div class="filter-bar" role="tablist" aria-label="영화 필터">
+              <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">전체</button>
+              <button class="filter-btn" type="button" data-filter="드라마" aria-pressed="false">드라마</button>
+              <button class="filter-btn" type="button" data-filter="스릴러" aria-pressed="false">스릴러</button>
+              <button class="filter-btn" type="button" data-filter="SF" aria-pressed="false">SF</button>
+              <button class="filter-btn" type="button" data-filter="액션" aria-pressed="false">액션</button>
+            </div>
+          </div>
         </div>
-        <div class="grid movie-grid">
-          <article class="card reveal delay-1">
-            <div class="poster" data-tag="Thriller" style="--overlay-a:#5f0f40; --overlay-b:#0f2027;"></div>
-            <div class="card-body">
-              <h3>Midnight Signal</h3>
-              <p>정체불명의 방송 신호를 추적하는 기자의 이야기. 긴장감 있는 색감과 서스펜스 구성이 강점입니다.</p>
-              <div class="meta-row">
-                <span class="pill">★ 9.1</span>
-                <span class="pill">128분</span>
-                <span class="pill">스릴러</span>
-              </div>
-            </div>
-          </article>
+        <div class="showcase-layout">
+          <div class="showcase-main">
+            <div class="grid movie-grid" id="movieGrid">
+              <article class="card movie-card reveal delay-1" tabindex="0" role="button" data-genre="스릴러" data-title="Midnight Signal" data-rating="9.1" data-runtime="128분" data-summary="정체불명의 방송 신호를 추적하는 기자의 이야기. 긴장감 있는 색감과 서스펜스 구성이 강점입니다." data-insight="한밤중에 보기 좋은 고밀도 스릴러" data-focus="실종된 신호를 좇는 기자의 집요함" data-mood="긴장감, 미스터리, 반전" aria-label="Midnight Signal 상세 보기">
+                <div class="poster" data-tag="Thriller" style="--overlay-a:#5f0f40; --overlay-b:#0f2027;"></div>
+                <div class="card-body">
+                  <h3>Midnight Signal</h3>
+                  <p>정체불명의 방송 신호를 추적하는 기자의 이야기. 긴장감 있는 색감과 서스펜스 구성이 강점입니다.</p>
+                  <div class="meta-row">
+                    <span class="pill">★ 9.1</span>
+                    <span class="pill">128분</span>
+                    <span class="pill">스릴러</span>
+                  </div>
+                </div>
+              </article>
 
-          <article class="card reveal delay-2">
-            <div class="poster" data-tag="Drama" style="--overlay-a:#0f3460; --overlay-b:#1b1b2f;"></div>
-            <div class="card-body">
-              <h3>After the Rain</h3>
-              <p>비가 멈춘 뒤 서로의 상처를 이해하는 두 사람의 서정적인 드라마. 잔잔하지만 오래 남습니다.</p>
-              <div class="meta-row">
-                <span class="pill">★ 8.8</span>
-                <span class="pill">112분</span>
-                <span class="pill">드라마</span>
-              </div>
-            </div>
-          </article>
+              <article class="card movie-card reveal delay-2" tabindex="0" role="button" data-genre="드라마" data-title="After the Rain" data-rating="8.8" data-runtime="112분" data-summary="비가 멈춘 뒤 서로의 상처를 이해하는 두 사람의 서정적인 드라마. 잔잔하지만 오래 남습니다." data-insight="감정을 천천히 쌓는 서사" data-focus="관계의 변화와 여백의 미학" data-mood="위로, 회복, 서정" aria-label="After the Rain 상세 보기">
+                <div class="poster" data-tag="Drama" style="--overlay-a:#0f3460; --overlay-b:#1b1b2f;"></div>
+                <div class="card-body">
+                  <h3>After the Rain</h3>
+                  <p>비가 멈춘 뒤 서로의 상처를 이해하는 두 사람의 서정적인 드라마. 잔잔하지만 오래 남습니다.</p>
+                  <div class="meta-row">
+                    <span class="pill">★ 8.8</span>
+                    <span class="pill">112분</span>
+                    <span class="pill">드라마</span>
+                  </div>
+                </div>
+              </article>
 
-          <article class="card reveal delay-3">
-            <div class="poster" data-tag="Sci-Fi" style="--overlay-a:#111827; --overlay-b:#2d1b69;"></div>
-            <div class="card-body">
-              <h3>Orbit City</h3>
-              <p>우주 도시의 시스템이 붕괴되기 직전, 한 엔지니어가 미래를 되돌리는 선택을 하게 됩니다.</p>
-              <div class="meta-row">
-                <span class="pill">★ 9.4</span>
-                <span class="pill">141분</span>
-                <span class="pill">SF</span>
-              </div>
-            </div>
-          </article>
+              <article class="card movie-card reveal delay-3" tabindex="0" role="button" data-genre="SF" data-title="Orbit City" data-rating="9.4" data-runtime="141분" data-summary="우주 도시의 시스템이 붕괴되기 직전, 한 엔지니어가 미래를 되돌리는 선택을 하게 됩니다." data-insight="스케일과 감정선을 동시에 잡은 SF" data-focus="도시 전체를 구하는 마지막 재설계" data-mood="미래, 몰입, 긴장감" aria-label="Orbit City 상세 보기">
+                <div class="poster" data-tag="Sci-Fi" style="--overlay-a:#111827; --overlay-b:#2d1b69;"></div>
+                <div class="card-body">
+                  <h3>Orbit City</h3>
+                  <p>우주 도시의 시스템이 붕괴되기 직전, 한 엔지니어가 미래를 되돌리는 선택을 하게 됩니다.</p>
+                  <div class="meta-row">
+                    <span class="pill">★ 9.4</span>
+                    <span class="pill">141분</span>
+                    <span class="pill">SF</span>
+                  </div>
+                </div>
+              </article>
 
-          <article class="card reveal delay-4">
-            <div class="poster" data-tag="Action" style="--overlay-a:#1f4037; --overlay-b:#99f2c8;"></div>
-            <div class="card-body">
-              <h3>Last Courier</h3>
-              <p>도시 전체를 가로지르는 단 한 번의 배달. 빠른 편집과 강한 리듬으로 시선을 끕니다.</p>
-              <div class="meta-row">
-                <span class="pill">★ 8.7</span>
-                <span class="pill">119분</span>
-                <span class="pill">액션</span>
+              <article class="card movie-card reveal delay-4" tabindex="0" role="button" data-genre="액션" data-title="Last Courier" data-rating="8.7" data-runtime="119분" data-summary="도시 전체를 가로지르는 단 한 번의 배달. 빠른 편집과 강한 리듬으로 시선을 끕니다." data-insight="도시를 질주하는 타임어택 액션" data-focus="긴 동선과 빠른 템포의 운반 미션" data-mood="속도, 추진력, 에너지" aria-label="Last Courier 상세 보기">
+                <div class="poster" data-tag="Action" style="--overlay-a:#1f4037; --overlay-b:#99f2c8;"></div>
+                <div class="card-body">
+                  <h3>Last Courier</h3>
+                  <p>도시 전체를 가로지르는 단 한 번의 배달. 빠른 편집과 강한 리듬으로 시선을 끕니다.</p>
+                  <div class="meta-row">
+                    <span class="pill">★ 8.7</span>
+                    <span class="pill">119분</span>
+                    <span class="pill">액션</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+            <p class="empty-state" id="movieEmpty" hidden>선택한 필터에 맞는 영화가 없습니다. 다른 장르를 선택해 보세요.</p>
+          </div>
+
+          <aside class="card spotlight reveal delay-4" aria-live="polite">
+            <span class="spotlight-chip">Spotlight</span>
+            <h3 id="spotlightTitle">Orbit City</h3>
+            <p id="spotlightSummary">
+              우주 도시의 시스템이 붕괴되기 직전, 한 엔지니어가 미래를 되돌리는 선택을 하게 됩니다.
+            </p>
+            <div class="spotlight-meta">
+              <div>
+                <span>추천 포인트</span>
+                <strong id="spotlightInsight">스케일과 감정선을 동시에 잡은 SF</strong>
+              </div>
+              <div>
+                <span>감상 포커스</span>
+                <strong id="spotlightFocus">도시 전체를 구하는 마지막 재설계</strong>
+              </div>
+              <div>
+                <span>무드 태그</span>
+                <strong id="spotlightMood">미래, 몰입, 긴장감</strong>
               </div>
             </div>
-          </article>
+            <div class="meta-row" id="spotlightMeta">
+              <span class="pill" id="spotlightRating">★ 9.4</span>
+              <span class="pill" id="spotlightRuntime">141분</span>
+              <span class="pill" id="spotlightGenre">SF</span>
+            </div>
+            <button class="btn btn-secondary" type="button" id="spotlightAction">이 작품을 오늘의 추천으로 고정</button>
+          </aside>
         </div>
       </section>
 
@@ -705,33 +898,117 @@
 
     <script>
       const featuredTitles = [
-        {
-          title: "Midnight Signal",
-          note: "긴장감 있는 스릴러",
-        },
-        {
-          title: "Orbit City",
-          note: "우주 배경 SF",
-        },
-        {
-          title: "After the Rain",
-          note: "서정적인 드라마",
-        },
-        {
-          title: "Last Courier",
-          note: "리듬감 있는 액션",
-        },
+        { title: "Midnight Signal", note: "긴장감 있는 스릴러" },
+        { title: "Orbit City", note: "우주 배경 SF" },
+        { title: "After the Rain", note: "서정적인 드라마" },
+        { title: "Last Courier", note: "리듬감 있는 액션" },
       ];
 
+      const heroTitle = document.querySelector(".hero h1");
+      const heroCopy = document.querySelector(".hero p");
       const heroShuffle = document.getElementById("heroShuffle");
       const todayLike = document.getElementById("todayLike");
       const todayInfo = document.getElementById("todayInfo");
+      const movieCards = Array.from(document.querySelectorAll(".movie-card"));
+      const filterButtons = Array.from(document.querySelectorAll(".filter-btn"));
+      const filterSummary = document.getElementById("filterSummary");
+      const movieEmpty = document.getElementById("movieEmpty");
+      const spotlightTitle = document.getElementById("spotlightTitle");
+      const spotlightSummary = document.getElementById("spotlightSummary");
+      const spotlightInsight = document.getElementById("spotlightInsight");
+      const spotlightFocus = document.getElementById("spotlightFocus");
+      const spotlightMood = document.getElementById("spotlightMood");
+      const spotlightRating = document.getElementById("spotlightRating");
+      const spotlightRuntime = document.getElementById("spotlightRuntime");
+      const spotlightGenre = document.getElementById("spotlightGenre");
+      const spotlightAction = document.getElementById("spotlightAction");
+
+      const movieByTitle = new Map(
+        movieCards.map((card) => [
+          card.dataset.title,
+          {
+            title: card.dataset.title,
+            genre: card.dataset.genre,
+            rating: card.dataset.rating,
+            runtime: card.dataset.runtime,
+            summary: card.dataset.summary,
+            insight: card.dataset.insight,
+            focus: card.dataset.focus,
+            mood: card.dataset.mood,
+          },
+        ]),
+      );
+
+      let currentFilter = "all";
+      let currentSelection = movieByTitle.get("Orbit City");
+
+      function renderSpotlight(movie) {
+        if (!movie) return;
+
+        spotlightTitle.textContent = movie.title;
+        spotlightSummary.textContent = movie.summary;
+        spotlightInsight.textContent = movie.insight;
+        spotlightFocus.textContent = movie.focus;
+        spotlightMood.textContent = movie.mood;
+        spotlightRating.textContent = `★ ${movie.rating}`;
+        spotlightRuntime.textContent = movie.runtime;
+        spotlightGenre.textContent = movie.genre;
+        spotlightAction.textContent = `${movie.title}를 오늘의 추천으로 고정`;
+
+        movieCards.forEach((card) => {
+          const isSelected = card.dataset.title === movie.title;
+          card.classList.toggle("is-selected", isSelected);
+          card.setAttribute("aria-pressed", String(isSelected));
+        });
+      }
+
+      function updateFilterSummary(filter, visibleCount) {
+        const label = filter === "all" ? "전체" : filter;
+        filterSummary.textContent = `현재 필터: ${label} ${visibleCount}편`;
+        movieEmpty.hidden = visibleCount !== 0;
+      }
+
+      function applyFilter(filter) {
+        currentFilter = filter;
+        let visibleCount = 0;
+
+        movieCards.forEach((card) => {
+          const match = filter === "all" || card.dataset.genre === filter;
+          card.hidden = !match;
+          if (match) visibleCount += 1;
+        });
+
+        updateFilterSummary(filter, visibleCount);
+      }
+
+      function activateFilter(filter) {
+        filterButtons.forEach((button) => {
+          const isActive = button.dataset.filter === filter;
+          button.classList.toggle("is-active", isActive);
+          button.setAttribute("aria-pressed", String(isActive));
+        });
+        applyFilter(filter);
+      }
+
+      function selectMovie(title) {
+        const movie = movieByTitle.get(title);
+        if (!movie) return;
+
+        currentSelection = movie;
+        renderSpotlight(movie);
+
+        const selectedCard = movieCards.find((card) => card.dataset.title === title);
+        if (selectedCard && selectedCard.dataset.genre !== currentFilter) {
+          activateFilter(selectedCard.dataset.genre);
+        }
+      }
 
       heroShuffle?.addEventListener("click", () => {
         const next = featuredTitles[Math.floor(Math.random() * featuredTitles.length)];
-        document.querySelector(".hero h1").textContent = `${next.title} 같은 오늘의 무드`;
-        document.querySelector(".hero p").textContent =
+        heroTitle.textContent = `${next.title} 같은 오늘의 무드`;
+        heroCopy.textContent =
           `${next.note}를 좋아한다면, CinePilot이 분위기와 감정선을 고려해 더 깊은 추천을 보여줍니다. 지금 가장 잘 맞는 한 편을 찾아보세요.`;
+        selectMovie(next.title);
       });
 
       todayLike?.addEventListener("click", () => {
@@ -740,17 +1017,37 @@
       });
 
       todayInfo?.addEventListener("click", () => {
-        alert("City of Echoes는 감성적인 미스터리 드라마로 추천되었습니다.");
+        activateFilter("SF");
+        selectMovie("Orbit City");
+        document.getElementById("popular")?.scrollIntoView({ behavior: "smooth", block: "start" });
       });
 
-      document.querySelectorAll(".card").forEach((card) => {
-        card.addEventListener("click", () => {
-          const title = card.querySelector("h3, h4")?.textContent?.trim();
-          if (title) {
-            console.log(`선택한 카드: ${title}`);
+      filterButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          activateFilter(button.dataset.filter || "all");
+        });
+      });
+
+      movieCards.forEach((card) => {
+        const handleSelect = () => selectMovie(card.dataset.title);
+
+        card.addEventListener("click", handleSelect);
+        card.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            handleSelect();
           }
         });
       });
+
+      spotlightAction?.addEventListener("click", () => {
+        activateFilter("SF");
+        selectMovie("Orbit City");
+        document.getElementById("popular")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      activateFilter("all");
+      selectMovie("Orbit City");
     </script>
   </body>
 </html>

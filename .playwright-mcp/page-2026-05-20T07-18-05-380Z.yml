@@ -1,0 +1,42 @@
+- main [ref=e3]:
+  - generic [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]:
+        - heading "인기 영화 카드 섹션" [level=2] [ref=e7]
+        - paragraph [ref=e8]: 필터와 상세 패널이 있는 테스트 페이지
+      - generic [ref=e9]:
+        - paragraph [ref=e10]: "현재 필터: 드라마 1편"
+        - tablist "영화 필터" [ref=e11]:
+          - button "전체" [ref=e12]
+          - button "드라마" [active] [pressed] [ref=e13]
+          - button "스릴러" [ref=e14]
+          - button "SF" [ref=e15]
+          - button "액션" [ref=e16]
+    - generic [ref=e17]:
+      - button "After the Rain 비가 멈춘 뒤 서로의 상처를 이해하는 두 사람의 서정적인 드라마. ★ 8.8 112분 드라마" [ref=e45]:
+        - generic [ref=e47]:
+          - heading "After the Rain" [level=3] [ref=e48]
+          - paragraph [ref=e49]: 비가 멈춘 뒤 서로의 상처를 이해하는 두 사람의 서정적인 드라마.
+          - generic [ref=e50]:
+            - generic [ref=e51]: ★ 8.8
+            - generic [ref=e52]: 112분
+            - generic [ref=e53]: 드라마
+      - complementary [ref=e29]:
+        - generic [ref=e30]: Spotlight
+        - heading "Orbit City" [level=3] [ref=e31]
+        - paragraph [ref=e32]: 우주 도시의 시스템이 붕괴되기 직전, 한 엔지니어가 미래를 되돌리는 선택을 하게 됩니다.
+        - generic [ref=e33]:
+          - generic [ref=e34]:
+            - text: 추천 포인트
+            - strong [ref=e35]: 스케일과 감정선을 동시에 잡은 SF
+          - generic [ref=e36]:
+            - text: 감상 포커스
+            - strong [ref=e37]: 도시 전체를 구하는 마지막 재설계
+          - generic [ref=e38]:
+            - text: 무드 태그
+            - strong [ref=e39]: 미래, 몰입, 긴장감
+        - generic [ref=e40]:
+          - generic [ref=e41]: ★ 9.4
+          - generic [ref=e42]: 141분
+          - generic [ref=e43]: SF
+        - button "Orbit City를 오늘의 추천으로 고정" [ref=e44]
