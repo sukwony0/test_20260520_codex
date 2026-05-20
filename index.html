@@ -269,6 +269,18 @@
         line-height: 1.6;
       }
 
+      .section-meta {
+        display: grid;
+        justify-items: end;
+        gap: 10px;
+      }
+
+      .section-note {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
       .section-tools {
         display: grid;
         justify-items: end;
@@ -329,6 +341,125 @@
 
       .today-grid {
         grid-template-columns: 1.15fr 0.85fr;
+      }
+
+      .boxoffice-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);
+        gap: 18px;
+        align-items: start;
+      }
+
+      .boxoffice-panel {
+        padding: 24px;
+        display: grid;
+        gap: 18px;
+      }
+
+      .boxoffice-header {
+        display: grid;
+        gap: 10px;
+      }
+
+      .boxoffice-header h3 {
+        margin: 0;
+        font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+      }
+
+      .boxoffice-header p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+
+      .boxoffice-list {
+        list-style: none;
+        display: grid;
+        gap: 12px;
+        padding: 0;
+        margin: 0;
+      }
+
+      .boxoffice-row {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 14px;
+        align-items: start;
+        padding: 14px;
+        border-radius: var(--radius-md);
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--line);
+      }
+
+      .boxoffice-rank {
+        width: 42px;
+        height: 42px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        color: var(--gold);
+        background: rgba(255, 204, 102, 0.12);
+        border: 1px solid rgba(255, 204, 102, 0.2);
+      }
+
+      .boxoffice-row-main {
+        display: grid;
+        gap: 8px;
+      }
+
+      .boxoffice-row-title {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        justify-content: space-between;
+      }
+
+      .boxoffice-row-title strong {
+        font-size: 1rem;
+      }
+
+      .boxoffice-change {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--line);
+        color: var(--muted);
+      }
+
+      .boxoffice-stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        color: #d8deea;
+        font-size: 0.86rem;
+      }
+
+      .boxoffice-summary {
+        padding: 24px;
+        display: grid;
+        gap: 18px;
+      }
+
+      .boxoffice-summary-top {
+        display: grid;
+        gap: 12px;
+      }
+
+      .boxoffice-summary-top h3 {
+        margin: 0;
+        font-size: clamp(1.5rem, 3vw, 2.2rem);
+      }
+
+      .boxoffice-summary-top p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.7;
       }
 
       .card {
@@ -612,6 +743,7 @@
       }
 
       @media (max-width: 980px) {
+        .boxoffice-grid,
         .showcase-layout,
         .movie-grid,
         .genre-grid,
@@ -671,10 +803,23 @@
           justify-items: start;
         }
 
+        .section-meta {
+          justify-items: start;
+        }
+
         .filter-bar {
           justify-content: flex-start;
         }
 
+        .boxoffice-row-title {
+          justify-content: flex-start;
+        }
+
+        .boxoffice-row {
+          grid-template-columns: 1fr;
+        }
+
+        .boxoffice-grid,
         .showcase-layout,
         .movie-grid,
         .genre-grid,
@@ -692,6 +837,7 @@
           <span>CinePilot</span>
         </a>
         <nav class="nav" aria-label="주요 메뉴">
+          <a href="#boxoffice">박스오피스</a>
           <a href="#popular">인기 영화</a>
           <a href="#genres">장르 추천</a>
           <a href="#today">오늘의 추천</a>
@@ -724,6 +870,67 @@
               <span>반응형 단일 페이지</span>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section class="section shell" id="boxoffice">
+        <div class="section-head">
+          <div>
+            <h2>KOBIS 박스오피스 순위</h2>
+            <p>영화진흥위원회 KOBIS 공식 일별 박스오피스를 자동으로 불러와, 전일 기준 순위를 실시간 갱신으로 보여줍니다.</p>
+          </div>
+          <div class="section-meta">
+            <p class="section-note" id="boxofficeStatus">KOBIS 공식 데이터 연결 준비 중</p>
+            <button class="btn btn-secondary" type="button" id="boxofficeRefresh">지금 갱신</button>
+          </div>
+        </div>
+        <div class="boxoffice-grid">
+          <article class="card boxoffice-panel reveal delay-1">
+            <div class="boxoffice-header">
+              <span class="spotlight-chip">Official KOBIS</span>
+              <h3 id="boxofficeHeadline">실시간 박스오피스 순위</h3>
+              <p id="boxofficeHeadlineSub">전일 기준 10위까지 자동 조회합니다. KOBIS 응답이 도착하면 순위와 관객 수가 즉시 갱신됩니다.</p>
+            </div>
+            <ol class="boxoffice-list" id="boxofficeList" aria-live="polite">
+              <li class="boxoffice-row">
+                <div class="boxoffice-rank">-</div>
+                <div class="boxoffice-row-main">
+                  <div class="boxoffice-row-title">
+                    <strong>데이터를 불러오는 중</strong>
+                    <span class="boxoffice-change">KOBIS 응답 대기</span>
+                  </div>
+                  <p>공식 박스오피스 순위를 읽어오는 동안 잠시만 기다려 주세요.</p>
+                  <div class="boxoffice-stats">
+                    <span>매출액 -</span>
+                    <span>관객수 -</span>
+                  </div>
+                </div>
+              </li>
+            </ol>
+          </article>
+
+          <aside class="card boxoffice-summary reveal delay-2">
+            <div class="boxoffice-summary-top">
+              <span class="spotlight-chip">KOBIS SUMMARY</span>
+              <h3 id="boxofficeLeadTitle">공식 박스오피스 기준</h3>
+              <p id="boxofficeLeadText">상위 영화가 불러오면 1위 작품의 매출액, 관객수, 순위 변동을 함께 보여줍니다.</p>
+            </div>
+            <div class="spotlight-meta">
+              <div>
+                <span>조회 기준</span>
+                <strong id="boxofficeTargetDate">-</strong>
+              </div>
+              <div>
+                <span>총 관객수</span>
+                <strong id="boxofficeTotalAudience">-</strong>
+              </div>
+              <div>
+                <span>총 매출액</span>
+                <strong id="boxofficeTotalSales">-</strong>
+              </div>
+            </div>
+            <a class="btn btn-secondary" href="https://www.kobis.or.kr/kobis/business/main/main.do" target="_blank" rel="noreferrer">공식 사이트 열기</a>
+          </aside>
         </div>
       </section>
 
@@ -914,12 +1121,26 @@
     </footer>
 
     <script>
+      // 공개 튜토리얼에서 제공하는 KOBIS 테스트용 키를 사용한다.
+      const kobisApiKey = "430156241533f1d058c603178cc3ca0e";
+
       const featuredTitles = [
         { title: "Midnight Signal", note: "긴장감 있는 스릴러" },
         { title: "Orbit City", note: "우주 배경 SF" },
         { title: "After the Rain", note: "서정적인 드라마" },
         { title: "Last Courier", note: "리듬감 있는 액션" },
       ];
+
+      const boxofficeStatus = document.getElementById("boxofficeStatus");
+      const boxofficeRefresh = document.getElementById("boxofficeRefresh");
+      const boxofficeHeadline = document.getElementById("boxofficeHeadline");
+      const boxofficeHeadlineSub = document.getElementById("boxofficeHeadlineSub");
+      const boxofficeList = document.getElementById("boxofficeList");
+      const boxofficeLeadTitle = document.getElementById("boxofficeLeadTitle");
+      const boxofficeLeadText = document.getElementById("boxofficeLeadText");
+      const boxofficeTargetDate = document.getElementById("boxofficeTargetDate");
+      const boxofficeTotalAudience = document.getElementById("boxofficeTotalAudience");
+      const boxofficeTotalSales = document.getElementById("boxofficeTotalSales");
 
       const heroTitle = document.querySelector(".hero h1");
       const heroCopy = document.querySelector(".hero p");
@@ -939,6 +1160,159 @@
       const spotlightRuntime = document.getElementById("spotlightRuntime");
       const spotlightGenre = document.getElementById("spotlightGenre");
       const spotlightAction = document.getElementById("spotlightAction");
+
+      function formatNumber(value) {
+        return new Intl.NumberFormat("ko-KR").format(Number(String(value).replace(/,/g, "")) || 0);
+      }
+
+      function getKobisTargetDate() {
+        const now = new Date();
+        const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+        const seoul = new Date(utc + 9 * 60 * 60000);
+        seoul.setDate(seoul.getDate() - 1);
+
+        const year = seoul.getFullYear();
+        const month = String(seoul.getMonth() + 1).padStart(2, "0");
+        const day = String(seoul.getDate()).padStart(2, "0");
+        return `${year}${month}${day}`;
+      }
+
+      function formatKoreanDate(targetDt) {
+        if (!/^\d{8}$/.test(targetDt)) return targetDt;
+
+        const year = targetDt.slice(0, 4);
+        const month = targetDt.slice(4, 6);
+        const day = targetDt.slice(6, 8);
+        return `${year}년 ${month}월 ${day}일`;
+      }
+
+      function formatRankChange(item) {
+        if (item.rankOldAndNew === "NEW") {
+          return "NEW";
+        }
+
+        const inten = Number(item.rankInten || 0);
+        if (inten > 0) return `▲ ${inten}`;
+        if (inten < 0) return `▼ ${Math.abs(inten)}`;
+        return "KEEP";
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function renderBoxOfficeList(list) {
+        boxofficeList.innerHTML = list
+          .map((item) => {
+            const changeLabel = formatRankChange(item);
+            return `
+              <li class="boxoffice-row">
+                <div class="boxoffice-rank">${escapeHtml(item.rank)}</div>
+                <div class="boxoffice-row-main">
+                  <div class="boxoffice-row-title">
+                    <strong>${escapeHtml(item.movieNm)}</strong>
+                    <span class="boxoffice-change">${escapeHtml(changeLabel)} · 개봉 ${escapeHtml(item.openDt)}</span>
+                  </div>
+                  <p>${escapeHtml(item.salesShare)} 점유율 · 전일 대비 매출 ${escapeHtml(item.salesChange)}% · 관객 ${escapeHtml(item.audiChange)}%</p>
+                  <div class="boxoffice-stats">
+                    <span>매출액 ${formatNumber(item.salesAmt)}원</span>
+                    <span>관객수 ${formatNumber(item.audiCnt)}명</span>
+                    <span>누적관객수 ${formatNumber(item.audiAcc)}명</span>
+                  </div>
+                </div>
+              </li>
+            `;
+          })
+          .join("");
+      }
+
+      function renderBoxOfficeSuccess(result, list, targetDt) {
+        const topMovie = list[0];
+        const totalAudience = list.reduce((sum, item) => sum + Number(item.audiCnt || 0), 0);
+        const totalSales = list.reduce((sum, item) => sum + Number(item.salesAmt || 0), 0);
+        const showRange = result.showRange || targetDt;
+
+        boxofficeStatus.textContent = `${formatKoreanDate(targetDt)} 기준 · KOBIS 자동 갱신됨`;
+        boxofficeHeadline.textContent = `${topMovie.rank}위 ${topMovie.movieNm}`;
+        boxofficeHeadlineSub.textContent = `전일 기준 ${result.boxofficeType || "박스오피스"} 데이터입니다. 순위와 관객 수를 공식 집계로 반영했습니다.`;
+        boxofficeLeadTitle.textContent = `1위: ${topMovie.movieNm}`;
+        boxofficeLeadText.textContent = `${formatKoreanDate(showRange)}에 집계된 상위 ${list.length}편의 공식 순위입니다.`;
+        boxofficeTargetDate.textContent = formatKoreanDate(showRange);
+        boxofficeTotalAudience.textContent = `${formatNumber(totalAudience)}명`;
+        boxofficeTotalSales.textContent = `${formatNumber(totalSales)}원`;
+        renderBoxOfficeList(list);
+      }
+
+      function renderBoxOfficeFallback(targetDt, errorMessage) {
+        boxofficeStatus.textContent = `${formatKoreanDate(targetDt)} 기준 · 자동 갱신 실패`;
+        boxofficeHeadline.textContent = "공식 순위를 불러오지 못했습니다";
+        boxofficeHeadlineSub.textContent = `KOBIS 응답 실패: ${errorMessage}`;
+        boxofficeLeadTitle.textContent = "공식 사이트에서 확인";
+        boxofficeLeadText.textContent = "네트워크, CORS, 또는 KOBIS 일시 장애로 자동 갱신을 완료하지 못했습니다.";
+        boxofficeTargetDate.textContent = formatKoreanDate(targetDt);
+        boxofficeTotalAudience.textContent = "-";
+        boxofficeTotalSales.textContent = "-";
+        boxofficeList.innerHTML = `
+          <li class="boxoffice-row">
+            <div class="boxoffice-rank">-</div>
+            <div class="boxoffice-row-main">
+              <div class="boxoffice-row-title">
+                <strong>공식 사이트를 열어 확인해 주세요</strong>
+                <span class="boxoffice-change">KOBIS fallback</span>
+              </div>
+              <p>현재 환경에서는 KOBIS API를 직접 읽지 못했습니다. 상단의 공식 사이트 링크로 최신 순위를 확인할 수 있습니다.</p>
+              <div class="boxoffice-stats">
+                <span>매출액 -</span>
+                <span>관객수 -</span>
+                <span>누적관객수 -</span>
+              </div>
+            </div>
+          </li>
+        `;
+      }
+
+      async function loadBoxOffice() {
+        const targetDt = getKobisTargetDate();
+        const url = `https://www.kobis.or.kr/kobisopenapi/webservice/rest/boxoffice/searchDailyBoxOfficeList.json?key=${kobisApiKey}&targetDt=${targetDt}&itemPerPage=10&multiMovieYn=&repNationCd=&wideAreaCd=`;
+        const controller = new AbortController();
+        const timeout = window.setTimeout(() => controller.abort(), 10000);
+
+        boxofficeStatus.textContent = `${formatKoreanDate(targetDt)} 기준 · KOBIS 조회 중`;
+        boxofficeHeadline.textContent = "실시간 박스오피스 순위";
+        boxofficeHeadlineSub.textContent = "공식 응답을 기다리는 중입니다.";
+
+        try {
+          const response = await fetch(url, {
+            cache: "no-store",
+            mode: "cors",
+            signal: controller.signal,
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const payload = await response.json();
+          const result = payload && payload.boxOfficeResult;
+          const list = result && result.dailyBoxOfficeList ? result.dailyBoxOfficeList : [];
+
+          if (!list.length) {
+            throw new Error("빈 응답");
+          }
+
+          renderBoxOfficeSuccess(result, list, targetDt);
+        } catch (error) {
+          const message = error && error.message ? error.message : "알 수 없는 오류";
+          renderBoxOfficeFallback(targetDt, message);
+        } finally {
+          window.clearTimeout(timeout);
+        }
+      }
 
       const movieByTitle = new Map(
         movieCards.map((card) => [
@@ -1063,8 +1437,14 @@
         document.getElementById("popular")?.scrollIntoView({ behavior: "smooth", block: "start" });
       });
 
+      boxofficeRefresh?.addEventListener("click", () => {
+        loadBoxOffice();
+      });
+
       activateFilter("all");
       selectMovie("Orbit City");
+      loadBoxOffice();
+      window.setInterval(loadBoxOffice, 15 * 60 * 1000);
     </script>
   </body>
 </html>
