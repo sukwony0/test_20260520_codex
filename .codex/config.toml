@@ -46,3 +46,21 @@ max_depth = 1
 # 다른 대표 값은 더 짧은 시간이나 더 긴 시간이며, 짧게 두면 멈춤을 빨리 감지하고 길게 두면 대형 작업을 끝까지 맡길 수 있다.
 # 시간을 줄이면 실패 감지가 빨라지고, 늘리면 오래 걸리는 작업의 중단을 줄일 수 있다.
 job_max_runtime_seconds = 1800
+
+[mcp_servers.context7]
+command = "npx"
+args = ["-y", "@upstash/context7-mcp"]
+startup_timeout_sec = 20
+required = false
+
+[mcp_servers.firecrawl]
+command = "powershell.exe"
+args = ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ".codex/mcp/firecrawl.ps1"]
+startup_timeout_sec = 20
+required = false
+
+[mcp_servers.playwright]
+command = "npx"
+args = ["-y", "@playwright/mcp@latest"]
+startup_timeout_sec = 20
+required = false
