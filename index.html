@@ -143,6 +143,46 @@
         align-items: end;
       }
 
+      .hero-layout {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(250px, 0.8fr);
+        gap: 24px;
+        align-items: center;
+      }
+
+      .hero-visual {
+        display: grid;
+        justify-items: end;
+      }
+
+      .hero-poster {
+        width: min(100%, 340px);
+        aspect-ratio: 2 / 3;
+        border-radius: 26px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.15));
+        box-shadow:
+          0 24px 48px rgba(0, 0, 0, 0.45),
+          0 0 0 1px rgba(255, 204, 102, 0.14);
+      }
+
+      .hero-poster img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .hero-poster-caption {
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: 0.9rem;
+        text-align: right;
+      }
+
       .hero-glow {
         position: absolute;
         inset: auto -8% -10% auto;
@@ -767,6 +807,10 @@
           grid-template-columns: 1fr 1fr;
         }
 
+        .hero-layout {
+          grid-template-columns: 1fr 0.9fr;
+        }
+
         .spotlight {
           position: static;
         }
@@ -809,6 +853,14 @@
           max-width: 100%;
         }
 
+        .hero-visual {
+          justify-items: start;
+        }
+
+        .hero-poster-caption {
+          text-align: left;
+        }
+
         .section-head,
         .footer-inner {
           align-items: flex-start;
@@ -842,6 +894,10 @@
         .today-grid {
           grid-template-columns: 1fr;
         }
+
+        .hero-layout {
+          grid-template-columns: 1fr;
+        }
       }
     </style>
   </head>
@@ -866,24 +922,27 @@
       <section class="hero">
         <div class="shell hero-card reveal">
           <div class="hero-glow"></div>
-          <div class="hero-content">
-            <span class="eyebrow">오늘의 큐레이션 · 영화 취향을 빠르게 탐색</span>
-            <h1>당신의 밤을 바꾸는 영화 추천 플랫폼</h1>
-            <p>
-              CinePilot은 분위기, 장르, 평점, 러닝타임까지 고려해 지금 가장 어울리는 영화를
-              제안합니다. 넷플릭스 스타일의 몰입감 있는 배너와 카드형 큐레이션으로, 원하는
-              작품을 빠르게 고를 수 있습니다.
-            </p>
-            <div class="hero-actions">
-              <button class="btn btn-primary" type="button" id="heroShuffle">오늘의 추천 보기</button>
-              <button class="btn btn-secondary" type="button" onclick="document.querySelector('#popular').scrollIntoView({behavior:'smooth'})">
-                인기 영화 탐색
-              </button>
+          <div class="hero-layout">
+            <div class="hero-content">
+              <span class="eyebrow">오늘의 큐레이션 · 영화 취향을 빠르게 탐색</span>
+              <h1>당신의 밤을 바꾸는 영화 추천 플랫폼</h1>
+              <p>
+                CinePilot은 분위기, 장르, 평점, 러닝타임까지 고려해 지금 가장 어울리는 영화를
+                제안합니다. 넷플릭스 스타일의 몰입감 있는 배너와 카드형 큐레이션으로, 원하는
+                작품을 빠르게 고를 수 있습니다.
+              </p>
+              <div class="hero-actions">
+                <button class="btn btn-primary" type="button" id="heroShuffle">오늘의 추천 보기</button>
+                <button class="btn btn-secondary" type="button" onclick="document.querySelector('#popular').scrollIntoView({behavior:'smooth'})">
+                  인기 영화 탐색
+                </button>
+              </div>
             </div>
-            <div class="hero-meta">
-              <span>4K 비주얼 큐레이션</span>
-              <span>실시간 장르 추천</span>
-              <span>반응형 단일 페이지</span>
+            <div class="hero-visual" aria-label="슈퍼마리오 포스터">
+              <div class="hero-poster">
+                <img src="https://media.themoviedb.org/t/p/w500/5AIZhT8vwdut7ILImXk0bfRPbaX.jpg" alt="슈퍼 마리오 브라더스 무비 포스터" loading="lazy" />
+              </div>
+              <p class="hero-poster-caption">TMDB 공식 포스터</p>
             </div>
           </div>
         </div>
