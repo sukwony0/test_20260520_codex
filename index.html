@@ -971,7 +971,7 @@
                 id="boxofficeFrame"
                 class="boxoffice-frame"
                 title="KOBIS 공식 일별 박스오피스"
-                src="about:blank"
+                src="https://www.kobis.or.kr/kobis/business/stat/boxs/findDailyBoxOfficeList.do"
                 loading="lazy"
                 referrerpolicy="no-referrer"
               ></iframe>
@@ -1430,11 +1430,11 @@
 
       async function loadBoxOffice() {
         const targetDt = getKobisTargetDate();
-        const url = "https://m.kobis.or.kr/kobis/mobile/main/findDailyBoxOfficeList.do";
+        const url = "https://www.kobis.or.kr/kobis/business/stat/boxs/findDailyBoxOfficeList.do";
 
-        boxofficeStatus.textContent = `${formatKoreanDate(targetDt)} 기준 · KOBIS 공식 페이지 표시 중`;
+        boxofficeStatus.textContent = `${formatKoreanDate(targetDt)} 기준 · KOBIS 공식 박스오피스 표시 중`;
         boxofficeHeadline.textContent = "실시간 박스오피스 순위";
-        boxofficeHeadlineSub.textContent = "KOBIS 공식 모바일 박스오피스를 바로 보여줍니다.";
+        boxofficeHeadlineSub.textContent = "KOBIS 공식 박스오피스 통계 페이지를 바로 보여줍니다.";
         boxofficeLeadTitle.textContent = "공식 사이트 내 실시간 순위";
         boxofficeLeadText.textContent = `${formatKoreanDate(targetDt)} 기준 공식 박스오피스를 확인합니다.`;
         boxofficeTargetDate.textContent = formatKoreanDate(targetDt);
