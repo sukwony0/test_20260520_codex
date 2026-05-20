@@ -1,0 +1,376 @@
+# 현재 환경은 Windows PowerShell 기반이므로, PowerShell 읽기 명령과 Windows에서 흔히 쓰는 git/python/node 검사를 분리해서 다룬다.
+# 이 파일은 shell command 승인만 제어하고, 작업 폴더 쓰기 범위는 `.codex/config.toml`의 `sandbox_mode`가 맡는다.
+# `allow`, `prompt`, `forbidden`이 겹치면 더 강한 `forbidden`이 우선한다.
+
+# 로컬 상태 확인과 기본 탐색 명령은 자동 허용한다.
+# 현재 값 `allow`는 작업 전 확인용 명령을 바로 통과시키는 뜻이다.
+# 다른 선택지는 `prompt`와 `forbidden`이며, 더 엄격하게 바꾸면 안전은 올라가지만 반복 확인이 늘어난다.
+# 예시처럼 `ls`, `pwd`, `cat`은 허용하고, 프로젝트 내부 파일을 빠르게 읽는 흐름을 유지한다.
+prefix_rule(
+    pattern = [["ls", "pwd", "cat", "head", "tail"]],
+    decision = "allow",
+    justification = "로컬 탐색과 읽기만 수행하는 기본 확인 명령이다.",
+    match = [
+        "ls",
+        "pwd",
+        "cat AGENTS.md",
+    ],
+)
+
+# 검색 명령은 자동 허용해 코드 탐색 속도를 유지한다.
+# 현재 값 `allow`는 `rg`, `grep`, `find` 같은 조회용 도구를 바로 실행한다는 뜻이다.
+# 다른 선택지는 `prompt`와 `forbidden`이며, 더 엄격하면 탐색 단계가 느려진다.
+# 예시처럼 `rg AGENTS`나 `find . -name *.toml`은 허용한다.
+prefix_rule(
+    pattern = [["rg", "grep", "find"]],
+    decision = "allow",
+    justification = "코드 검색과 파일 위치 확인은 안전한 조회 작업이다.",
+    match = [
+        "rg AGENTS",
+        "grep -n TODO src",
+        "find . -name AGENTS.md",
+    ],
+)
+
+# PowerShell 조회 명령은 Windows 환경에서 기본 탐색 수단으로 자동 허용한다.
+# 현재 값 `allow`는 `Get-ChildItem`, `Get-Location`, `Get-Content`, `Select-String`을 바로 쓸 수 있게 한다.
+# 다른 선택지는 `prompt`와 `forbidden`이며, 값을 올릴수록 확인은 늘고 자동화는 줄어든다.
+# 예시처럼 폴더 목록 보기나 파일 내용 읽기는 허용하되, 수정은 sandbox가 담당한다.
+prefix_rule(
+    pattern = [["Get-ChildItem", "Get-Location", "Get-Content", "Select-String"]],
+    decision = "allow",
+    justification = "Windows PowerShell에서의 읽기와 검색은 안전한 조회 작업이다.",
+    match = [
+        "Get-ChildItem",
+        "Get-Content .\\AGENTS.md",
+        "Select-String -Pattern sandbox .\\AGENTS.md",
+    ],
+)
+
+# git 조회 명령은 자동 허용해 변경 검토를 빠르게 유지한다.
+# 현재 값 `allow`는 상태, 차이, 로그를 바로 확인하는 뜻이다.
+# 다른 선택지는 `prompt`와 `forbidden`이며, 더 엄격하면 검토가 번거로워진다.
+# 예시처럼 `git status`와 `git diff`는 허용하지만, 기록 변경은 별도 규칙으로 다룬다.
+prefix_rule(
+    pattern = ["git", ["status", "diff", "log"]],
+    decision = "allow",
+    justification = "상태 확인과 변경 검토는 안전한 조회 작업이다.",
+    match = [
+        "git status",
+        "git diff --stat",
+        "git log --oneline -n 5",
+    ],
+)
+
+# Python 실행은 자동 허용해 스크립트 점검과 테스트를 쉽게 한다.
+# 현재 값 `allow`는 일반 실행과 모듈 실행을 바로 허용한다는 뜻이다.
+# 다른 선택지는 `prompt`와 `forbidden`이며, 더 엄격하면 테스트 반복이 느려진다.
+# 예시처럼 `python script.py`와 `python -m pytest` 흐름을 허용한다.
+prefix_rule(
+    pattern = [["python"]],
+    decision = "allow",
+    justification = "프로젝트 내부 스크립트 실행과 테스트는 안전한 작업 흐름이다.",
+    match = [
+        "python script.py",
+        "python -m pytest -q",
+    ],
+)
+
+# pytest 직접 실행은 자동 허용해 빠른 테스트 루프를 유지한다.
+# 현재 값 `allow`는 테스트 도구를 확인 없이 실행하는 뜻이다.
+# 다른 선택지는 `prompt`와 `forbidden`이며, 더 엄격하면 회귀 확인 속도가 떨어진다.
+# 예시처럼 `pytest -q`는 허용하고, 결과 검증은 sandbox와 테스트 자체가 담당한다.
+prefix_rule(
+    pattern = [["pytest"]],
+    decision = "allow",
+    justification = "테스트 실행은 코드 변경 검증에 필요한 안전한 작업이다.",
+    match = [
+        "pytest",
+        "pytest -q",
+    ],
+)
+
+# `python -m pytest` 형태도 자동 허용해 모듈 호출 기반 테스트를 지원한다.
+# 현재 값 `allow`는 파이썬 모듈 방식의 pytest 실행을 바로 통과시킨다.
+# 다른 선택지는 `prompt`와 `forbidden`이며, 더 엄격하면 표준 테스트 루프가 끊긴다.
+# 예시처럼 `python -m pytest -q`는 허용한다.
+prefix_rule(
+    pattern = ["python", "-m", "pytest"],
+    decision = "allow",
+    justification = "모듈 방식 테스트 실행도 일반 pytest와 같은 안전한 검증이다.",
+    match = [
+        "python -m pytest",
+        "python -m pytest -q tests",
+    ],
+)
+
+# npm 테스트와 빌드 명령은 자동 허용해 Node 프로젝트 검증을 유지한다.
+# 현재 값 `allow`는 정해진 스크립트 실행만 바로 통과시킨다는 뜻이다.
+# 다른 선택지는 `prompt`와 `forbidden`이며, 더 엄격하면 프런트엔드 검증 반복이 느려진다.
+# 예시처럼 `npm test`는 허용하지만 설치는 별도 prompt 규칙으로 분리한다.
+prefix_rule(
+    pattern = ["npm", "test"],
+    decision = "allow",
+    justification = "테스트 스크립트 실행은 안전한 검증 작업이다.",
+    match = [
+        "npm test",
+        "npm test -- --runInBand",
+    ],
+)
+
+# `npm run lint`와 `npm run build`는 자동 허용해 정적 점검과 빌드를 빠르게 돌린다.
+# 현재 값 `allow`는 자주 쓰는 검증 스크립트를 바로 실행하게 한다.
+# 다른 선택지는 `prompt`와 `forbidden`이며, 더 엄격하면 빌드 확인이 느려진다.
+# 예시처럼 `npm run lint`와 `npm run build`는 허용한다.
+prefix_rule(
+    pattern = ["npm", "run", ["lint", "build"]],
+    decision = "allow",
+    justification = "린트와 빌드는 안전한 로컬 검증 작업이다.",
+    match = [
+        "npm run lint",
+        "npm run build",
+        "npm run build -- --profile",
+    ],
+)
+
+# 폴더와 파일 생성 명령은 자동 허용해 작업 산출물을 준비하기 쉽게 한다.
+# 현재 값 `allow`는 새 디렉터리와 새 파일 생성만 바로 허용한다는 뜻이다.
+# 다른 선택지는 `prompt`와 `forbidden`이며, 더 엄격하면 초기 설정 작업이 느려진다.
+# 예시처럼 `mkdir`, `touch`, `New-Item`은 허용한다.
+prefix_rule(
+    pattern = [["mkdir", "touch", "New-Item"]],
+    decision = "allow",
+    justification = "새 파일과 폴더 생성은 일반적인 작업 준비 단계다.",
+    match = [
+        "mkdir .codex",
+        "touch notes.txt",
+        "New-Item -ItemType File .\\temp.txt",
+    ],
+)
+
+# 패치와 안전한 수정 도구는 자동 허용해 로컬 편집 흐름을 유지한다.
+# 현재 값 `allow`는 검증된 패치 적용 명령만 통과시킨다는 뜻이다.
+# 다른 선택지는 `prompt`와 `forbidden`이며, 더 엄격하면 수정 반영이 번거로워진다.
+# 예시처럼 `git apply`와 `patch`는 허용하고, 실제 변경 내용은 sandbox가 제한한다.
+prefix_rule(
+    pattern = [["apply_patch", "patch"]],
+    decision = "allow",
+    justification = "패치 적용은 코드 수정의 표준적인 안전 작업이다.",
+    match = [
+        "apply_patch",
+        "patch -p1 < fix.patch",
+    ],
+)
+
+# git apply는 패치 검토용으로 자동 허용한다.
+# 현재 값 `allow`는 로컬 패치를 적용하는 표준 흐름을 바로 실행한다는 뜻이다.
+# 다른 선택지는 `prompt`와 `forbidden`이며, 더 엄격하면 수정 반영 속도가 떨어진다.
+# 예시처럼 `git apply fix.patch`는 허용한다.
+prefix_rule(
+    pattern = ["git", "apply"],
+    decision = "allow",
+    justification = "검토된 패치 파일 적용은 안전한 로컬 편집 작업이다.",
+    match = [
+        "git apply fix.patch",
+        "git apply --check fix.patch",
+    ],
+)
+
+# git commit은 자동 실행하지 않고 매번 확인받도록 한다.
+# 현재 값 `prompt`는 커밋 전에 사람이 내용을 다시 보게 하는 뜻이다.
+# 다른 선택지는 `allow`와 `forbidden`이며, 더 엄격하게 막으면 기록 남기기 자체가 어려워진다.
+# 예시처럼 `git commit -m test`는 확인을 거치게 한다.
+prefix_rule(
+    pattern = ["git", "commit"],
+    decision = "prompt",
+    justification = "커밋은 작업 이력을 남기므로 내용 확인 후 진행하는 편이 안전하다.",
+    match = [
+        "git commit -m test",
+        "git commit --amend",
+    ],
+)
+
+# git reset은 되돌리기 동작이므로 매번 확인받게 한다.
+# 현재 값 `prompt`는 실수로 이력이나 스테이징을 되돌리는 일을 줄인다.
+# 다른 선택지는 `allow`와 `forbidden`이며, 더 엄격하면 되돌리기 자체를 못 하게 된다.
+# 예시처럼 `git reset --hard`는 확인 전까지 진행하지 않는다.
+prefix_rule(
+    pattern = ["git", "reset"],
+    decision = "prompt",
+    justification = "reset은 되돌리기 영향이 크므로 확인 후 실행하는 편이 안전하다.",
+    match = [
+        "git reset --hard",
+        "git reset HEAD~1",
+    ],
+)
+
+# git clean은 작업 파일 삭제 가능성이 있어 확인이 필요하다.
+# 현재 값 `prompt`는 삭제 전 사람이 범위를 다시 보게 한다.
+# 다른 선택지는 `allow`와 `forbidden`이며, 더 엄격하면 정리 작업이 막힌다.
+# 예시처럼 `git clean -fd`는 바로 실행하지 않는다.
+prefix_rule(
+    pattern = ["git", "clean"],
+    decision = "prompt",
+    justification = "clean은 파일 삭제를 포함할 수 있어 확인 후 실행하는 편이 안전하다.",
+    match = [
+        "git clean -fd",
+        "git clean -xfd",
+    ],
+)
+
+# pip install은 외부 패키지 설치 가능성이 있어 확인받는다.
+# 현재 값 `prompt`는 네트워크와 의존성 변경을 사람이 검토하게 한다.
+# 다른 선택지는 `allow`와 `forbidden`이며, 더 엄격하게 막으면 패키지 추가가 불가능해진다.
+# 예시처럼 `pip install requests`는 바로 허용하지 않는다.
+prefix_rule(
+    pattern = ["pip", "install"],
+    decision = "prompt",
+    justification = "패키지 설치는 네트워크와 환경 변경을 동반하므로 확인이 필요하다.",
+    match = [
+        "pip install requests",
+        "pip install -r requirements.txt",
+    ],
+)
+
+# npm install은 외부 의존성 설치이므로 확인받는다.
+# 현재 값 `prompt`는 잠재적 네트워크 접근과 lockfile 변화를 점검하게 한다.
+# 다른 선택지는 `allow`와 `forbidden`이며, 더 엄격하게 두면 npm 의존성 갱신이 막힌다.
+# 예시처럼 `npm install`과 `npm install --save-dev`는 바로 실행하지 않는다.
+prefix_rule(
+    pattern = ["npm", "install"],
+    decision = "prompt",
+    justification = "npm 설치는 네트워크와 lockfile 변경을 동반할 수 있어 확인이 필요하다.",
+    match = [
+        "npm install",
+        "npm install --save-dev eslint",
+    ],
+)
+
+# 네트워크 접근 가능성이 있는 일반 다운로드 명령은 자동 실행하지 않고 확인받는다.
+# 현재 값 `prompt`는 원격 호출이나 다운로드를 사람이 승인하게 한다.
+# 다른 선택지는 `allow`와 `forbidden`이며, 더 엄격하면 외부 통신이 전반적으로 막힌다.
+# 예시처럼 `curl`, `wget`, `Invoke-WebRequest`, `iwr`는 확인 대상이다.
+prefix_rule(
+    pattern = [["curl", "wget", "Invoke-WebRequest", "iwr"]],
+    decision = "prompt",
+    justification = "네트워크 요청은 외부 상태를 바꾸거나 의존성을 가져올 수 있으므로 확인이 필요하다.",
+    match = [
+        "curl https://example.com",
+        "wget https://example.com/file.txt",
+        "Invoke-WebRequest https://example.com",
+    ],
+)
+
+# git clone은 원격 저장소를 가져오므로 확인받는다.
+# 현재 값 `prompt`는 새 원격 연결을 사람이 점검하게 한다.
+# 다른 선택지는 `allow`와 `forbidden`이며, 더 엄격하게 두면 저장소 가져오기가 막힌다.
+# 예시처럼 `git clone https://example.com/repo.git`은 확인 대상이다.
+prefix_rule(
+    pattern = ["git", "clone"],
+    decision = "prompt",
+    justification = "원격 저장소 복제는 네트워크 접근을 동반하므로 확인이 필요하다.",
+    match = [
+        "git clone https://example.com/repo.git",
+        "git clone --depth 1 https://example.com/repo.git",
+    ],
+)
+
+# 복잡한 shell wrapper는 내부 명령이 섞일 수 있어 확인받는다.
+# 현재 값 `prompt`는 redirection이나 긴 스크립트가 포함된 경우를 사람이 점검하게 한다.
+# 다른 선택지는 `allow`와 `forbidden`이며, 더 엄격하면 모든 래퍼 사용이 막힌다.
+# 예시처럼 `bash -lc`나 `powershell -Command`는 명시적 검토 대상이다.
+prefix_rule(
+    pattern = [["bash", "sh", "zsh", "powershell", "pwsh", "cmd"]],
+    decision = "prompt",
+    justification = "복잡한 래퍼는 숨은 명령을 포함할 수 있어 확인 후 실행하는 편이 안전하다.",
+    match = [
+        "bash -lc git status",
+        "powershell -Command git status",
+        "cmd /c git status",
+    ],
+)
+
+# git push는 원격 저장소 변경이므로 강하게 차단한다.
+# 현재 값 `forbidden`은 승인 없이 절대 실행하지 않게 하는 뜻이다.
+# 대안은 `prompt`와 `allow`이지만, 이 경우 원격 반영 위험이 커진다.
+# 예시처럼 `git push origin main`은 차단하고 로컬에서만 작업한다.
+prefix_rule(
+    pattern = ["git", "push"],
+    decision = "forbidden",
+    justification = "원격 저장소 변경은 프로젝트 외부에 영향을 주므로 금지한다. 필요하면 사람 확인 후 별도 절차를 따른다.",
+    match = [
+        "git push",
+        "git push origin main",
+    ],
+)
+
+# 강제 삭제 계열은 파일 복구 위험이 커서 차단한다.
+# 현재 값 `forbidden`은 실수로도 대량 삭제가 실행되지 않게 막는다.
+# 대안은 `prompt`와 `allow`이며, 더 느슨하게 두면 데이터 손실 가능성이 커진다.
+# 예시처럼 `rm -rf data`나 `Remove-Item -Recurse -Force`는 금지한다.
+prefix_rule(
+    pattern = ["rm", "-rf"],
+    decision = "forbidden",
+    justification = "대량 삭제는 복구 비용이 크므로 금지한다. 필요하면 범위를 다시 확인한 뒤 안전한 절차를 사용한다.",
+    match = [
+        "rm -rf data",
+    ],
+)
+
+# PowerShell의 강제 재귀 삭제도 동일하게 차단한다.
+# 현재 값 `forbidden`은 디렉터리 전체 삭제를 멈추게 한다.
+# 대안은 `prompt`와 `allow`이며, 더 느슨하게 두면 시스템이나 프로젝트 데이터가 지워질 수 있다.
+# 예시처럼 `Remove-Item -Recurse -Force .\\build`는 금지한다.
+prefix_rule(
+    pattern = ["Remove-Item", "-Recurse", "-Force"],
+    decision = "forbidden",
+    justification = "재귀 강제 삭제는 복구 비용이 크므로 금지한다. 필요하면 범위를 다시 확인한 뒤 안전한 절차를 사용한다.",
+    match = [
+        "Remove-Item -Recurse -Force .\\build",
+    ],
+)
+
+# 시스템 설정 변경과 디스크/권한 조작은 프로젝트 범위를 벗어나므로 차단한다.
+# 현재 값 `forbidden`은 운영체제 설정이나 권한 구조를 바꾸는 명령을 막는다.
+# 대안은 `prompt`와 `allow`이지만, 이 영역은 자동화보다 안전이 우선이다.
+# 예시처럼 `Set-ExecutionPolicy`나 `diskpart`는 실행하지 않는다.
+prefix_rule(
+    pattern = [["Set-ExecutionPolicy", "reg", "bcdedit", "diskpart", "shutdown", "Restart-Computer", "icacls", "takeown", "chmod", "chown"]],
+    decision = "forbidden",
+    justification = "시스템 설정과 권한 변경은 프로젝트 외부에 영향을 주므로 금지한다.",
+    match = [
+        "Set-ExecutionPolicy RemoteSigned",
+        "diskpart",
+        "icacls C:\\Windows",
+    ],
+)
+
+# secret 파일의 출력이나 조회는 차단한다.
+# 현재 값 `forbidden`은 민감 정보가 터미널에 노출되지 않게 막는다.
+# 대안은 `prompt`와 `allow`이며, 더 느슨하게 두면 인증 정보가 유출될 수 있다.
+# 예시처럼 `.env`나 `credentials.json`을 읽는 명령은 막는다.
+prefix_rule(
+    pattern = [["cat", "head", "tail", "Get-Content", "Select-String", "type"], [".env", ".env.local", ".env.development", "secrets.json", "credentials.json", "api_key.json", "apikey.json"]],
+    decision = "forbidden",
+    justification = "대표적인 secret 파일은 터미널 출력 대상이 되면 안 된다.",
+    match = [
+        "Get-Content .env",
+        "cat credentials.json",
+        "Select-String api_key.json",
+    ],
+)
+
+# secret 파일의 생성이나 덮어쓰기 시도도 차단한다.
+# 현재 값 `forbidden`은 민감 파일을 실수로 만들거나 덮어쓰는 일을 막는다.
+# 대안은 `prompt`와 `allow`이며, 더 느슨하게 두면 인증 파일이 손상될 수 있다.
+# 예시처럼 `.env`를 새로 쓰거나 복사하는 흐름은 금지한다.
+prefix_rule(
+    pattern = [["Set-Content", "Add-Content", "Out-File", "New-Item", "Copy-Item", "Move-Item"], [".env", ".env.local", ".env.development", "secrets.json", "credentials.json", "api_key.json", "apikey.json"]],
+    decision = "forbidden",
+    justification = "대표적인 secret 파일은 생성, 덮어쓰기, 이동 대상이 되면 안 된다.",
+    match = [
+        "Set-Content .env",
+        "Out-File credentials.json",
+        "New-Item api_key.json",
+    ],
+)

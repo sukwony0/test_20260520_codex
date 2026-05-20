@@ -1,0 +1,6 @@
+
+[2026-05-20 14:51:12] [HOOK] PostToolUse html validation started
+[2026-05-20 14:51:12] [HOOK] PostToolUse skip: index.html unchanged
+[2026-05-20 14:51:28] [HOOK] PostToolUse html validation started
+[2026-05-20 14:51:29] [HOOK] PostToolUse success: index.html basic HTML structure is valid
+[2026-05-20 14:51:43] [HOOK] Stop test and commit started
