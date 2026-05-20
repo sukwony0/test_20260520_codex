@@ -1,11 +1,756 @@
 <!doctype html>
-<html lang="en">
+<html lang="ko">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>hello</title>
+    <title>CinePilot | 영화 추천 플랫폼</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b0d12;
+        --bg-soft: #121722;
+        --panel: rgba(20, 25, 36, 0.92);
+        --panel-2: rgba(26, 33, 49, 0.94);
+        --line: rgba(255, 255, 255, 0.08);
+        --line-strong: rgba(255, 255, 255, 0.14);
+        --text: #f3f5f8;
+        --muted: #aeb8ca;
+        --accent: #e50914;
+        --accent-soft: #ff4653;
+        --gold: #ffcc66;
+        --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+        --radius-xl: 28px;
+        --radius-lg: 22px;
+        --radius-md: 16px;
+        --radius-sm: 12px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+        background:
+          radial-gradient(circle at top left, rgba(229, 9, 20, 0.25), transparent 30%),
+          radial-gradient(circle at top right, rgba(255, 204, 102, 0.1), transparent 25%),
+          linear-gradient(180deg, #090b10 0%, #0e1118 35%, #0b0d12 100%);
+        color: var(--text);
+        min-height: 100vh;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .shell {
+        width: min(1200px, calc(100% - 32px));
+        margin: 0 auto;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        backdrop-filter: blur(18px);
+        background: rgba(8, 10, 15, 0.72);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .topbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        padding: 18px 0;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 800;
+        letter-spacing: 0.3px;
+      }
+
+      .brand-mark {
+        width: 42px;
+        height: 42px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(145deg, var(--accent), #8f0010);
+        box-shadow: 0 12px 28px rgba(229, 9, 20, 0.35);
+      }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        color: var(--muted);
+        font-size: 0.95rem;
+        flex-wrap: wrap;
+      }
+
+      .nav a {
+        position: relative;
+        padding-bottom: 6px;
+      }
+
+      .nav a::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: 2px;
+        background: var(--accent);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 180ms ease;
+      }
+
+      .nav a:hover::after,
+      .nav a:focus-visible::after {
+        transform: scaleX(1);
+      }
+
+      .hero {
+        position: relative;
+        overflow: hidden;
+        padding: 36px 0 18px;
+      }
+
+      .hero-card {
+        position: relative;
+        border: 1px solid var(--line);
+        border-radius: calc(var(--radius-xl) + 8px);
+        padding: 34px;
+        min-height: 540px;
+        background:
+          linear-gradient(90deg, rgba(8, 10, 15, 0.94) 0%, rgba(8, 10, 15, 0.72) 45%, rgba(8, 10, 15, 0.18) 100%),
+          radial-gradient(circle at 20% 20%, rgba(229, 9, 20, 0.4), transparent 28%),
+          radial-gradient(circle at 78% 36%, rgba(255, 204, 102, 0.18), transparent 22%),
+          linear-gradient(135deg, #181d28 0%, #0f131d 45%, #090b10 100%);
+        box-shadow: var(--shadow);
+        display: grid;
+        align-items: end;
+      }
+
+      .hero-glow {
+        position: absolute;
+        inset: auto -8% -10% auto;
+        width: 420px;
+        height: 420px;
+        background: radial-gradient(circle, rgba(229, 9, 20, 0.34), transparent 65%);
+        pointer-events: none;
+        filter: blur(12px);
+      }
+
+      .hero-content {
+        position: relative;
+        max-width: 620px;
+        display: grid;
+        gap: 18px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        width: fit-content;
+        padding: 10px 14px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid var(--line);
+        color: var(--gold);
+        font-size: 0.88rem;
+      }
+
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(2.8rem, 6vw, 5.6rem);
+        line-height: 0.94;
+        letter-spacing: -0.05em;
+        max-width: 10ch;
+      }
+
+      .hero p {
+        margin: 0;
+        max-width: 58ch;
+        color: #d8deea;
+        font-size: 1.02rem;
+        line-height: 1.75;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 8px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 14px 20px;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        font-weight: 700;
+        cursor: pointer;
+        transition:
+          transform 180ms ease,
+          box-shadow 180ms ease,
+          background 180ms ease;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, var(--accent), #b3000f);
+        box-shadow: 0 14px 26px rgba(229, 9, 20, 0.28);
+      }
+
+      .btn-secondary {
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text);
+        border-color: var(--line-strong);
+      }
+
+      .hero-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .hero-meta span {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 14px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--line);
+      }
+
+      .section {
+        padding: 22px 0 6px;
+      }
+
+      .section-head {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 18px;
+      }
+
+      .section-head h2 {
+        margin: 0;
+        font-size: clamp(1.4rem, 2.4vw, 2.1rem);
+      }
+
+      .section-head p {
+        margin: 0;
+        color: var(--muted);
+        max-width: 60ch;
+        line-height: 1.6;
+      }
+
+      .grid {
+        display: grid;
+        gap: 18px;
+      }
+
+      .movie-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .genre-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .today-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+      }
+
+      .card {
+        background: linear-gradient(180deg, rgba(25, 31, 44, 0.98), rgba(15, 19, 28, 0.96));
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+        transition:
+          transform 220ms ease,
+          border-color 220ms ease,
+          box-shadow 220ms ease;
+      }
+
+      .card:hover {
+        transform: translateY(-10px);
+        border-color: rgba(229, 9, 20, 0.45);
+        box-shadow: 0 28px 48px rgba(0, 0, 0, 0.38);
+      }
+
+      .poster {
+        aspect-ratio: 16 / 10;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(0, 0, 0, 0.4));
+        position: relative;
+        overflow: hidden;
+      }
+
+      .poster::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, var(--overlay-a), var(--overlay-b));
+        opacity: 0.96;
+      }
+
+      .poster::after {
+        content: attr(data-tag);
+        position: absolute;
+        left: 14px;
+        top: 14px;
+        padding: 8px 11px;
+        border-radius: 999px;
+        background: rgba(8, 10, 15, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        color: #fff;
+        font-size: 0.76rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .card-body {
+        padding: 18px;
+      }
+
+      .card h3,
+      .card h4 {
+        margin: 0 0 8px;
+      }
+
+      .card p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.65;
+      }
+
+      .meta-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+        color: #d8deea;
+        font-size: 0.88rem;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--line);
+      }
+
+      .genre-card {
+        padding: 22px;
+      }
+
+      .genre-card .tag {
+        display: inline-flex;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(229, 9, 20, 0.14);
+        color: #ff9199;
+        border: 1px solid rgba(229, 9, 20, 0.22);
+        font-size: 0.82rem;
+        margin-bottom: 14px;
+      }
+
+      .today-feature {
+        padding: 24px;
+        background:
+          linear-gradient(135deg, rgba(229, 9, 20, 0.2), rgba(20, 25, 36, 0.92)),
+          linear-gradient(180deg, rgba(25, 31, 44, 0.98), rgba(15, 19, 28, 0.96));
+      }
+
+      .today-art {
+        min-height: 100%;
+        border-radius: 18px;
+        padding: 24px;
+        display: grid;
+        align-content: end;
+        background:
+          linear-gradient(180deg, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.72)),
+          radial-gradient(circle at 20% 20%, rgba(229, 9, 20, 0.22), transparent 24%),
+          radial-gradient(circle at 72% 30%, rgba(86, 119, 255, 0.24), transparent 24%),
+          linear-gradient(135deg, #20263b 0%, #121720 50%, #090b10 100%);
+        border: 1px solid var(--line);
+      }
+
+      .today-art h3 {
+        margin: 0 0 10px;
+        font-size: clamp(1.8rem, 4vw, 2.8rem);
+      }
+
+      .today-aside {
+        display: grid;
+        gap: 18px;
+      }
+
+      .mini-card {
+        padding: 20px;
+        min-height: 164px;
+        display: grid;
+        align-content: end;
+        background:
+          linear-gradient(180deg, rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.72)),
+          linear-gradient(145deg, rgba(40, 48, 67, 0.95), rgba(17, 20, 28, 0.9));
+      }
+
+      .mini-card strong {
+        font-size: 1.05rem;
+      }
+
+      .footer {
+        margin-top: 28px;
+        padding: 26px 0 36px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+      }
+
+      .footer-inner {
+        display: flex;
+        justify-content: space-between;
+        gap: 18px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+
+      .footer small {
+        line-height: 1.7;
+      }
+
+      .reveal {
+        opacity: 0;
+        transform: translateY(18px);
+        animation: reveal 700ms ease forwards;
+      }
+
+      .delay-1 { animation-delay: 80ms; }
+      .delay-2 { animation-delay: 180ms; }
+      .delay-3 { animation-delay: 280ms; }
+      .delay-4 { animation-delay: 380ms; }
+
+      @keyframes reveal {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 980px) {
+        .movie-grid,
+        .genre-grid,
+        .today-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .hero-card {
+          min-height: 500px;
+          padding: 28px;
+        }
+      }
+
+      @media (max-width: 700px) {
+        .shell {
+          width: min(100% - 20px, 1200px);
+        }
+
+        .topbar-inner {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .nav {
+          gap: 12px;
+        }
+
+        .hero {
+          padding-top: 18px;
+        }
+
+        .hero-card {
+          padding: 22px;
+          min-height: 560px;
+          background:
+            linear-gradient(180deg, rgba(8, 10, 15, 0.85) 0%, rgba(8, 10, 15, 0.9) 55%, rgba(8, 10, 15, 0.98) 100%),
+            radial-gradient(circle at 20% 20%, rgba(229, 9, 20, 0.34), transparent 30%),
+            radial-gradient(circle at 78% 38%, rgba(255, 204, 102, 0.16), transparent 26%),
+            linear-gradient(135deg, #181d28 0%, #0f131d 45%, #090b10 100%);
+        }
+
+        .hero h1 {
+          max-width: 100%;
+        }
+
+        .section-head,
+        .footer-inner {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .movie-grid,
+        .genre-grid,
+        .today-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
   </head>
   <body>
-    hello
+    <header class="topbar">
+      <div class="shell topbar-inner">
+        <a class="brand" href="#top">
+          <span class="brand-mark">C</span>
+          <span>CinePilot</span>
+        </a>
+        <nav class="nav" aria-label="주요 메뉴">
+          <a href="#popular">인기 영화</a>
+          <a href="#genres">장르 추천</a>
+          <a href="#today">오늘의 추천</a>
+          <a href="#footer">문의</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="shell hero-card reveal">
+          <div class="hero-glow"></div>
+          <div class="hero-content">
+            <span class="eyebrow">오늘의 큐레이션 · 영화 취향을 빠르게 탐색</span>
+            <h1>당신의 밤을 바꾸는 영화 추천 플랫폼</h1>
+            <p>
+              CinePilot은 분위기, 장르, 평점, 러닝타임까지 고려해 지금 가장 어울리는 영화를
+              제안합니다. 넷플릭스 스타일의 몰입감 있는 배너와 카드형 큐레이션으로, 원하는
+              작품을 빠르게 고를 수 있습니다.
+            </p>
+            <div class="hero-actions">
+              <button class="btn btn-primary" type="button" id="heroShuffle">오늘의 추천 보기</button>
+              <button class="btn btn-secondary" type="button" onclick="document.querySelector('#popular').scrollIntoView({behavior:'smooth'})">
+                인기 영화 탐색
+              </button>
+            </div>
+            <div class="hero-meta">
+              <span>4K 비주얼 큐레이션</span>
+              <span>실시간 장르 추천</span>
+              <span>반응형 단일 페이지</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section shell" id="popular">
+        <div class="section-head">
+          <div>
+            <h2>인기 영화 카드 섹션</h2>
+            <p>지금 가장 많이 선택되는 작품들을 카드로 보여주고, 한눈에 분위기와 핵심 정보를 확인할 수 있게 구성했습니다.</p>
+          </div>
+        </div>
+        <div class="grid movie-grid">
+          <article class="card reveal delay-1">
+            <div class="poster" data-tag="Thriller" style="--overlay-a:#5f0f40; --overlay-b:#0f2027;"></div>
+            <div class="card-body">
+              <h3>Midnight Signal</h3>
+              <p>정체불명의 방송 신호를 추적하는 기자의 이야기. 긴장감 있는 색감과 서스펜스 구성이 강점입니다.</p>
+              <div class="meta-row">
+                <span class="pill">★ 9.1</span>
+                <span class="pill">128분</span>
+                <span class="pill">스릴러</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card reveal delay-2">
+            <div class="poster" data-tag="Drama" style="--overlay-a:#0f3460; --overlay-b:#1b1b2f;"></div>
+            <div class="card-body">
+              <h3>After the Rain</h3>
+              <p>비가 멈춘 뒤 서로의 상처를 이해하는 두 사람의 서정적인 드라마. 잔잔하지만 오래 남습니다.</p>
+              <div class="meta-row">
+                <span class="pill">★ 8.8</span>
+                <span class="pill">112분</span>
+                <span class="pill">드라마</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card reveal delay-3">
+            <div class="poster" data-tag="Sci-Fi" style="--overlay-a:#111827; --overlay-b:#2d1b69;"></div>
+            <div class="card-body">
+              <h3>Orbit City</h3>
+              <p>우주 도시의 시스템이 붕괴되기 직전, 한 엔지니어가 미래를 되돌리는 선택을 하게 됩니다.</p>
+              <div class="meta-row">
+                <span class="pill">★ 9.4</span>
+                <span class="pill">141분</span>
+                <span class="pill">SF</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card reveal delay-4">
+            <div class="poster" data-tag="Action" style="--overlay-a:#1f4037; --overlay-b:#99f2c8;"></div>
+            <div class="card-body">
+              <h3>Last Courier</h3>
+              <p>도시 전체를 가로지르는 단 한 번의 배달. 빠른 편집과 강한 리듬으로 시선을 끕니다.</p>
+              <div class="meta-row">
+                <span class="pill">★ 8.7</span>
+                <span class="pill">119분</span>
+                <span class="pill">액션</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section shell" id="genres">
+        <div class="section-head">
+          <div>
+            <h2>장르별 추천 섹션</h2>
+            <p>장르를 기준으로 빠르게 작품의 온도를 맞춰보세요. 각 카드는 추천 이유를 함께 담아 선택을 돕습니다.</p>
+          </div>
+        </div>
+        <div class="grid genre-grid">
+          <article class="card genre-card reveal delay-1">
+            <span class="tag">Romance</span>
+            <h3>감정의 밀도가 높은 로맨스</h3>
+            <p>섬세한 대사와 음악이 중요한 날에 어울립니다. 관계의 변화가 천천히 쌓이는 작품을 선호한다면 이쪽이 좋습니다.</p>
+          </article>
+          <article class="card genre-card reveal delay-2">
+            <span class="tag">Mystery</span>
+            <h3>추리를 즐기는 밤</h3>
+            <p>단서, 반전, 시각적 긴장감이 좋은 작품을 모았습니다. 한 번 보기 시작하면 끝까지 추적하게 되는 타입입니다.</p>
+          </article>
+          <article class="card genre-card reveal delay-3">
+            <span class="tag">Fantasy</span>
+            <h3>현실을 벗어나는 상상력</h3>
+            <p>색채가 풍부하고 세계관이 선명한 작품을 추천합니다. 주말에 몰입감 있게 보기 좋고, 화면이 예쁜 영화와 잘 맞습니다.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section shell" id="today">
+        <div class="section-head">
+          <div>
+            <h2>오늘의 추천 영화 섹션</h2>
+            <p>하루 한 편을 기준으로 추천을 강조했습니다. 지금 가장 눈길이 가는 작품을 메인 카드로 보여줍니다.</p>
+          </div>
+        </div>
+        <div class="grid today-grid">
+          <article class="card today-feature reveal delay-1">
+            <div class="today-art">
+              <span class="eyebrow">오늘의 Pick · Editor's Choice</span>
+              <h3>City of Echoes</h3>
+              <p>
+                도시 전체에 남겨진 기억의 파편을 따라가는 미스터리 드라마. 분위기, 음악, 연출이
+                모두 균형 있게 어우러진 작품으로 오늘의 메인 추천에 적합합니다.
+              </p>
+              <div class="hero-actions">
+                <button class="btn btn-primary" type="button" id="todayLike">추천 목록에 담기</button>
+                <button class="btn btn-secondary" type="button" id="todayInfo">상세 정보 보기</button>
+              </div>
+            </div>
+          </article>
+
+          <div class="today-aside">
+            <article class="card mini-card reveal delay-2">
+              <strong>왜 추천되었나요?</strong>
+              <p>최근 감상 이력과 비슷한 분위기의 작품을 우선 배치했습니다. 느린 전개와 깊은 여운을 선호한다면 잘 맞습니다.</p>
+            </article>
+            <article class="card mini-card reveal delay-3">
+              <strong>함께 보면 좋은 영화</strong>
+              <p>After the Rain, Orbit City, Midnight Signal처럼 감정과 긴장감이 함께 있는 작품들을 이어서 추천합니다.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer" id="footer">
+      <div class="shell footer-inner">
+        <small>
+          CinePilot · 영화 추천 플랫폼 메인 페이지<br />
+          HTML/CSS/JS 단일 파일로 구성된 브라우저 실행형 데모
+        </small>
+        <small>반응형 레이아웃 · 카드 hover 애니메이션 · 네비게이션 · Hero · 추천 섹션 · Footer</small>
+      </div>
+    </footer>
+
+    <script>
+      const featuredTitles = [
+        {
+          title: "Midnight Signal",
+          note: "긴장감 있는 스릴러",
+        },
+        {
+          title: "Orbit City",
+          note: "우주 배경 SF",
+        },
+        {
+          title: "After the Rain",
+          note: "서정적인 드라마",
+        },
+        {
+          title: "Last Courier",
+          note: "리듬감 있는 액션",
+        },
+      ];
+
+      const heroShuffle = document.getElementById("heroShuffle");
+      const todayLike = document.getElementById("todayLike");
+      const todayInfo = document.getElementById("todayInfo");
+
+      heroShuffle?.addEventListener("click", () => {
+        const next = featuredTitles[Math.floor(Math.random() * featuredTitles.length)];
+        document.querySelector(".hero h1").textContent = `${next.title} 같은 오늘의 무드`;
+        document.querySelector(".hero p").textContent =
+          `${next.note}를 좋아한다면, CinePilot이 분위기와 감정선을 고려해 더 깊은 추천을 보여줍니다. 지금 가장 잘 맞는 한 편을 찾아보세요.`;
+      });
+
+      todayLike?.addEventListener("click", () => {
+        todayLike.textContent = "목록에 추가됨";
+        todayLike.disabled = true;
+      });
+
+      todayInfo?.addEventListener("click", () => {
+        alert("City of Echoes는 감성적인 미스터리 드라마로 추천되었습니다.");
+      });
+
+      document.querySelectorAll(".card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const title = card.querySelector("h3, h4")?.textContent?.trim();
+          if (title) {
+            console.log(`선택한 카드: ${title}`);
+          }
+        });
+      });
+    </script>
   </body>
 </html>
